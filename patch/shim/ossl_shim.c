@@ -1,34 +1,23 @@
 /*
  * openssl-punycode: the rest of the program, in plain C (NOT upstream code).
  *
- * A unit of quickproof.conf (src/shim): it is verified together with crypto/punycode.c and patch/units/packet_ext.c,
- * so nothing here is trusted (the only externals left are malloc/free and the harness environment of quickproof.h).
- * The same file is linked in native and interpreter runs.  patch/PATCH.md, section "The shim unit".
+ * A unit of quickproof.conf (src/shim): it is verified together with crypto/punycode.c and patch/units/packet_ext.c, so
+ * nothing here is trusted (the only externals left are malloc/free and the harness environment of quickproof.h).  The same
+ * file is linked in native and interpreter runs.
  *
- *   CRYPTO_zalloc   OpenSSL's default allocator (crypto/mem.c: CRYPTO_zalloc = CRYPTO_malloc + memset; CRYPTO_malloc
- *                   returns NULL for 0 octets, else malloc's result; the allocation hooks are not installed and the
- *                   failure report (ossl_report_alloc_err) is left out: it only pushes an error-stack entry), plus
- *                   the knob and counters below.
- *   CRYPTO_free     crypto/mem.c: free(), plus the counter below.  free(NULL) is a no-op, so the NULL test changes
- *                   nothing.
- *   strlen, strchr, strncmp   the C library's, in plain C (ossl_a2ulabel; HAS_PREFIX is strncmp).
- *   OPENSSL_strncasecmp       OpenSSL's (crypto/o_str.c, with ossl_tolower of crypto/ctype.c for an ASCII platform:
- *                   'A'..'Z' to 'a'..'z', everything else unchanged), for HAS_CASE_PREFIX in the patched
- *                   ossl_a2ulabel (deviation D1).
- *   BUF_MEM_grow    crypto/buffer/buffer.c is not under test: WPACKET_reserve_bytes calls it only for a WPACKET
- *                   over a growable BUF_MEM, and the only WPACKET here (ossl_a2ulabel's) is static.  This trapping
- *                   definition only lets the units link; reaching it is a failure (a null store: SIGSEGV
- *                   natively, undefined behaviour in the theorems, so a proof shows the path is never taken).
+ *   CRYPTO_set_mem_functions, CRYPTO_malloc, CRYPTO_zalloc, CRYPTO_free
+ *                   crypto/mem.c of a default build (no crypto-mdebug), with its text, custom allocators included.  Left out:
+ *                   the failure report, which needs the per-thread error state.  Each place is marked.
+ *   BUF_MEM_grow    crypto/buffer/buffer.c, with the file and line of upstream's calls.  realloc is not in the program, so
+ *                   malloc, a copy and free stand in for it, and the secure heap is taken as not initialised.
  *
- * Test knob and counters (globals the harnesses read and write; in the theorems malloc may fail at every call
- * anyway, so the knob adds no behaviour that a proof does not already cover):
- *   ossl_shim_fail_next      nonzero: the next CRYPTO_zalloc fails (returns NULL without calling malloc) and the
- *                            knob goes back to 0.  Native malloc never fails; this is how native and interpreter
- *                            runs reach the allocation-failure path of WPACKET_init_static_len;
- *   ossl_shim_zalloc_failed  set to 1 whenever CRYPTO_zalloc returns NULL (a law resets it before the call it
- *                            watches): the law can then state the documented outcome (-1);
- *   ossl_shim_live           blocks returned by CRYPTO_zalloc and not yet passed to CRYPTO_free: a law checks that
- *                            ossl_a2ulabel releases what it allocates (WPACKET_cleanup).
+ * Test knob and counters: the harnesses read and write these, and nothing else does.  In the theorems malloc may fail at
+ * every call anyway, so the knob adds no behaviour that a proof does not already cover:
+ *   ossl_shim_fail_next      nonzero: the next CRYPTO_zalloc fails (returns NULL without calling malloc) and the knob goes
+ *                            back to 0.  Native malloc never fails; this is how native and interpreter runs reach the
+ *                            allocation-failure path of WPACKET_init_static_len;
+ *   ossl_shim_zalloc_failed  set to 1 whenever CRYPTO_zalloc returns NULL (a law resets it before the call it watches);
+ *   ossl_shim_live           blocks returned by CRYPTO_zalloc and not yet passed to CRYPTO_free.
  */
 #include <stddef.h>
 #include <string.h>
@@ -37,112 +26,162 @@
 extern void *malloc(size_t n);
 extern void free(void *p);
 
+typedef void *(*CRYPTO_malloc_fn)(size_t num, const char *file, int line);
+typedef void *(*CRYPTO_realloc_fn)(void *addr, size_t num, const char *file, int line);
+typedef void (*CRYPTO_free_fn)(void *addr, const char *file, int line);
+
+void *CRYPTO_malloc(size_t num, const char *file, int line);
+void CRYPTO_free(void *str, const char *file, int line);
+
 int ossl_shim_fail_next;
 int ossl_shim_zalloc_failed;
 long ossl_shim_live;
+
+static int allow_customize = 1;
+static CRYPTO_malloc_fn malloc_impl = CRYPTO_malloc;
+static CRYPTO_realloc_fn realloc_impl = NULL; /* upstream: CRYPTO_realloc; NULL is that default here */
+static CRYPTO_free_fn free_impl = CRYPTO_free;
+
+int CRYPTO_set_mem_functions(CRYPTO_malloc_fn malloc_fn,
+    CRYPTO_realloc_fn realloc_fn,
+    CRYPTO_free_fn free_fn)
+{
+    if (!allow_customize)
+        return 0;
+    if (malloc_fn != NULL)
+        malloc_impl = malloc_fn;
+    if (realloc_fn != NULL)
+        realloc_impl = realloc_fn;
+    if (free_fn != NULL)
+        free_impl = free_fn;
+    return 1;
+}
+
+/* crypto/mem.c, without the failure report at its label `err`, which needs the per-thread error state */
+void *CRYPTO_malloc(size_t num, const char *file, int line)
+{
+    void *ptr;
+
+    if (malloc_impl != CRYPTO_malloc) {
+        ptr = malloc_impl(num, file, line);
+        return ptr;
+    }
+
+    if (num == 0)
+        return NULL;
+
+    if (allow_customize) {
+        /*
+         * Disallow customization after the first allocation. We only set this
+         * if necessary to avoid a store to the same cache line on every
+         * allocation.
+         */
+        allow_customize = 0;
+    }
+
+    ptr = malloc(num);
+    return ptr;
+}
 
 void *CRYPTO_zalloc(size_t num, const char *file, int line)
 {
     void *ret;
 
-    (void)file;
-    (void)line;
-    if (num == 0) {
-        ossl_shim_zalloc_failed = 1;
-        return NULL;
-    }
     if (ossl_shim_fail_next != 0) {
         ossl_shim_fail_next = 0;
         ret = NULL;
     } else {
-        ret = malloc(num);
+        ret = CRYPTO_malloc(num, file, line);
     }
-    if (ret == NULL) {
+    if (ret != NULL) {
+        memset(ret, 0, num);
+        ossl_shim_live++;
+    } else {
         ossl_shim_zalloc_failed = 1;
-        return NULL;
     }
-    memset(ret, 0, num);
-    ossl_shim_live++;
+
     return ret;
 }
 
 void CRYPTO_free(void *str, const char *file, int line)
 {
-    (void)file;
-    (void)line;
-    if (str != NULL) {
+    if (str != NULL)
         ossl_shim_live--;
-        free(str);
+    if (free_impl != CRYPTO_free) {
+        free_impl(str, file, line);
+        return;
     }
+
+    free(str);
 }
 
-size_t strlen(const char *s)
+/* OPENSSL_realloc(str->data, n): CRYPTO_realloc of crypto/mem.c.  A custom allocator gets upstream's call.  Otherwise
+   malloc, a copy and free stand in for realloc: only the bytes before str->length can matter, BUF_MEM_grow zeroes the rest */
+static char *buf_realloc(BUF_MEM *str, size_t n)
 {
-    size_t n = 0;
+    char *ret;
 
-    while (s[n] != '\0')
-        n++;
-    return n;
-}
-
-char *strchr(const char *s, int c)
-{
-    size_t i = 0;
-    char ch = (char)c;
-
-    for (;;) {
-        if (s[i] == ch)
-            return (char *)(s + i);
-        if (s[i] == '\0')
-            return NULL;
-        i++;
+    if (realloc_impl != NULL)
+        return realloc_impl(str->data, n, "crypto/buffer/buffer.c", 95);
+    if (str->data == NULL)
+        return CRYPTO_malloc(n, "crypto/buffer/buffer.c", 95);
+    ret = malloc(n);
+    if (ret != NULL) {
+        memcpy(ret, str->data, str->length);
+        free(str->data);
     }
+    return ret;
 }
 
-int strncmp(const char *s1, const char *s2, size_t n)
+/* crypto/buffer/buffer.c, for a secure heap that is not initialised: CRYPTO_secure_malloc is then CRYPTO_malloc, and
+   CRYPTO_secure_clear_free is OPENSSL_cleanse and CRYPTO_free */
+static char *sec_alloc_realloc(BUF_MEM *str, size_t len)
 {
-    size_t i;
-    unsigned char c1, c2;
+    char *ret;
 
-    for (i = 0; i != n; i++) {
-        c1 = (unsigned char)s1[i];
-        c2 = (unsigned char)s2[i];
-        if (c1 != c2)
-            return c1 < c2 ? -1 : 1;
-        if (c1 == 0)
-            return 0;
+    ret = CRYPTO_malloc(len, "crypto/buffer/buffer.c", 60);
+    if (str->data != NULL) {
+        if (ret != NULL) {
+            memcpy(ret, str->data, str->length);
+            memset(str->data, 0, str->length);
+            CRYPTO_free(str->data, "crypto/buffer/buffer.c", 64);
+            str->data = NULL;
+        }
     }
-    return 0;
+    return ret;
 }
 
-/* crypto/ctype.c ossl_tolower on an ASCII platform (ossl_toascii is the identity there). */
-static int shim_tolower(int c)
-{
-    return (c >= 'A' && c <= 'Z') ? c ^ 0x20 : c;
-}
-
-/* crypto/o_str.c, with the assignment taken out of the condition. */
-int OPENSSL_strncasecmp(const char *s1, const char *s2, size_t n)
-{
-    int t;
-    size_t i;
-
-    for (i = 0; i < n; i++) {
-        t = shim_tolower(s1[i]) - shim_tolower(s2[i]);
-        if (t != 0)
-            return t;
-        if (s1[i] == '\0')
-            return 0;
-    }
-    return 0;
-}
-
+/* crypto/buffer/buffer.c */
 size_t BUF_MEM_grow(BUF_MEM *str, size_t len)
 {
-    volatile int *p = NULL; /* not part of the code under test: reaching it is a failure */
+    char *ret;
+    size_t n;
 
-    (void)str;
-    (void)len;
-    *p = 0;
-    return 0;
+    if (str->length >= len) {
+        str->length = len;
+        return len;
+    }
+    if (str->max >= len) {
+        if (str->data != NULL)
+            memset(&str->data[str->length], 0, len - str->length);
+        str->length = len;
+        return len;
+    }
+    /* This limit is sufficient to ensure (len+3)/3*4 < 2**31; upstream also raises an error here */
+    if (len > 0x5ffffffc)
+        return 0;
+    n = (len + 3) / 3 * 4;
+    if ((str->flags & 0x01)) /* BUF_MEM_FLAG_SECURE */
+        ret = sec_alloc_realloc(str, n);
+    else
+        ret = buf_realloc(str, n);
+    if (ret == NULL) {
+        len = 0;
+    } else {
+        str->data = ret;
+        str->max = n;
+        memset(&str->data[str->length], 0, len - str->length);
+        str->length = len;
+    }
+    return len;
 }

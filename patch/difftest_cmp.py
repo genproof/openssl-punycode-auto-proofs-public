@@ -2,7 +2,7 @@
 """patch/difftest_cmp.py O_OUT P_OUT: compare the driver outputs (patch/difftest_drv.c) of the unmodified code (O) and
 of the whole patch (P).  Every line must be identical, except that on a call tagged "A 1" (an ossl_a2ulabel call on
 a string with an ACE prefix not in lowercase) P's line must equal O's following "N" line (the same call on the
-string with those prefixes in lowercase): deviation D1.  Prints a summary; exit 1 on
+string with those prefixes in lowercase): the fix D1.  Prints a summary; exit 1 on
 an unexpected difference."""
 import sys
 

@@ -6,6 +6,11 @@ in `harness/` that states a property and that you can run, and each spec has a C
 36,000 lines of Coq that use VST (a Coq library for proofs about C), with QuickProof v0.1.0. Coq checks them,
 so nothing in the proofs has to be trusted. AI agents drafted the specs too, and they have not had a human review yet.
 
+**December 2026: proved again on C3.** The code under test is now built in three steps: C1 is upstream, C2 makes it
+VST-compatible and is meant to change no behaviour apart from the known differences that
+[patch/LEDGER.md](patch/LEDGER.md) lists, and C3 adds the fix D1. Tests compare C1 with C2 and C2 with C3. All 19 specs and `suite` are proved again on C3, with the same statements (contract tag
+`contract-2026-12`; the tag `contract` is the earlier contract).
+
 [SPECS.md](SPECS.md) explains Punycode, how to read a spec, and what each spec says.
 
 ## What is proved
@@ -102,15 +107,15 @@ about half an hour), or QuickProof's Docker image, which contains that toolchain
 
 ```sh
 git clone --recursive https://github.com/genproof/openssl-punycode-auto-proofs-public.git
-/path/to/your/quickproof/tools/qp verify openssl-punycode-auto-proofs-public --base contract
+/path/to/your/quickproof/tools/qp verify openssl-punycode-auto-proofs-public --base contract-2026-12
 ```
 
 `qp verify` rebuilds every proof. It checks that each theorem's statement is the one fixed at the commit tagged
-`contract` (the specs, the code and the unproved theorems), that nothing is admitted, and which axioms each theorem
+`contract-2026-12` (the specs, the code and the unproved theorems), that nothing is admitted, and which axioms each theorem
 uses. It also compares the repository's copy of the framework, the `quickproof` submodule, with its own copy in the
 16 files that decide what a theorem says and how C becomes Clight (the statement, the libc, the translation
 chain), and refuses the repository if they differ. That is why the verifier should be your own checkout. Run from
-the submodule (`quickproof/tools/qp verify . --base contract`), it would only compare that copy with itself, and
+the submodule (`quickproof/tools/qp verify . --base contract-2026-12`), it would only compare that copy with itself, and
 its report says so. The submodule holds the framework the proof is built with; running its `qp` is a convenience,
 not an independent check.
 

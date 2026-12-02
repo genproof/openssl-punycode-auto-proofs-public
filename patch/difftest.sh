@@ -9,11 +9,11 @@
 #   O  unmodified upstream crypto/punycode.c and patch/units/packet_ext.c (the verbatim WPACKET functions),
 #      compiled against the header shim patch/include/, with the shim's string functions;
 #   I  crypto/punycode.c with the idiom edits only (patch/osslpatch.py --no-fix) and packet_ext.c, with the shim;
-#   P  the whole patch (idiom edits and the fix D1) and packet_ext.c, with the shim: the verified code;
+#   P  the whole patch (idiom edits and the fix D1) and packet_ext.c, with the shim: the code to be proved;
 # the driver prints every result and an FNV-1a hash of the whole output (array or buffer) of every call on a
 # seeded stream of generated inputs (N calls per seed).  Checks, each under gcc -O2:
 #   R = O   the header shim, the extraction and the shim's string functions change nothing;
-#   O = I   the idiom edits (I1 the gotos, I2 the memmove) change nothing;
+#   O = I   the idiom edits (the gotos, the typed copies) change nothing;
 #   P ~ O   the fix D1 changes exactly what it fixes: on every ossl_a2ulabel call on a string with an ACE prefix not
 #           in lowercase ("A 1" lines) P gives what O gives on the same string with those prefixes in lowercase
 #           (the "N" lines), and every other line is identical (patch/difftest_cmp.py);

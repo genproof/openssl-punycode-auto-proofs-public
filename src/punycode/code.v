@@ -19,7 +19,6 @@ Module Info.
   Definition normalized := true.
 End Info.
 
-Definition _OPENSSL_strncasecmp : ident := $"OPENSSL_strncasecmp".
 Definition _WPACKET_cleanup : ident := $"WPACKET_cleanup".
 Definition _WPACKET_init_static_len : ident := $"WPACKET_init_static_len".
 Definition _WPACKET_memcpy : ident := $"WPACKET_memcpy".
@@ -89,6 +88,8 @@ Definition _bias : ident := $"bias".
 Definition _buf : ident := $"buf".
 Definition _buf_mem_st : ident := $"buf_mem_st".
 Definition _bufsize : ident := $"bufsize".
+Definition _c : ident := $"c".
+Definition _ch : ident := $"ch".
 Definition _codepoint2utf8 : ident := $"codepoint2utf8".
 Definition _curr : ident := $"curr".
 Definition _damp : ident := $"damp".
@@ -132,12 +133,17 @@ Definition _pkt : ident := $"pkt".
 Definition _pout_length : ident := $"pout_length".
 Definition _processed_in : ident := $"processed_in".
 Definition _pwritten : ident := $"pwritten".
+Definition _qp_strchr : ident := $"qp_strchr".
+Definition _qp_strlen : ident := $"qp_strlen".
+Definition _qp_strncasecmp : ident := $"qp_strncasecmp".
+Definition _qp_tolower : ident := $"qp_tolower".
 Definition _result : ident := $"result".
+Definition _s : ident := $"s".
+Definition _s1 : ident := $"s1".
+Definition _s2 : ident := $"s2".
 Definition _seed : ident := $"seed".
 Definition _skew : ident := $"skew".
 Definition _staticbuf : ident := $"staticbuf".
-Definition _strchr : ident := $"strchr".
-Definition _strlen : ident := $"strlen".
 Definition _subs : ident := $"subs".
 Definition _t : ident := $"t".
 Definition _tmax : ident := $"tmax".
@@ -177,6 +183,163 @@ Definition v___stringlit_punycode_1 := {|
                 Init_int8 (Int.repr 0) :: nil);
   gvar_readonly := true;
   gvar_volatile := false
+|}.
+
+Definition f_qp_strlen := {|
+  fn_return := tulong;
+  fn_callconv := cc_default;
+  fn_params := ((_s, (tptr tschar)) :: nil);
+  fn_vars := nil;
+  fn_temps := ((_n, tulong) :: (_t'1, tschar) :: nil);
+  fn_body :=
+(Ssequence
+  (Sset _n (Ecast (Econst_int (Int.repr 0) tint) tulong))
+  (Ssequence
+    (Sloop
+      (Ssequence
+        (Ssequence
+          (Sset _t'1
+            (Ederef
+              (Ebinop Oadd (Etempvar _s (tptr tschar)) (Etempvar _n tulong)
+                (tptr tschar)) tschar))
+          (Sifthenelse (Ebinop One (Etempvar _t'1 tschar)
+                         (Econst_int (Int.repr 0) tint) tint)
+            Sskip
+            Sbreak))
+        (Sset _n
+          (Ebinop Oadd (Etempvar _n tulong) (Econst_int (Int.repr 1) tint)
+            tulong)))
+      Sskip)
+    (Sreturn (Some (Etempvar _n tulong)))))
+|}.
+
+Definition f_qp_strchr := {|
+  fn_return := (tptr tschar);
+  fn_callconv := cc_default;
+  fn_params := ((_s, (tptr tschar)) :: (_c, tint) :: nil);
+  fn_vars := nil;
+  fn_temps := ((_i, tulong) :: (_ch, tschar) :: (_t'2, tschar) ::
+               (_t'1, tschar) :: nil);
+  fn_body :=
+(Ssequence
+  (Sset _i (Ecast (Econst_int (Int.repr 0) tint) tulong))
+  (Ssequence
+    (Sset _ch (Ecast (Ecast (Etempvar _c tint) tschar) tschar))
+    (Sloop
+      (Ssequence
+        Sskip
+        (Ssequence
+          (Ssequence
+            (Sset _t'2
+              (Ederef
+                (Ebinop Oadd (Etempvar _s (tptr tschar)) (Etempvar _i tulong)
+                  (tptr tschar)) tschar))
+            (Sifthenelse (Ebinop Oeq (Etempvar _t'2 tschar)
+                           (Etempvar _ch tschar) tint)
+              (Sreturn (Some (Ecast
+                               (Ebinop Oadd (Etempvar _s (tptr tschar))
+                                 (Etempvar _i tulong) (tptr tschar))
+                               (tptr tschar))))
+              Sskip))
+          (Ssequence
+            (Ssequence
+              (Sset _t'1
+                (Ederef
+                  (Ebinop Oadd (Etempvar _s (tptr tschar))
+                    (Etempvar _i tulong) (tptr tschar)) tschar))
+              (Sifthenelse (Ebinop Oeq (Etempvar _t'1 tschar)
+                             (Econst_int (Int.repr 0) tint) tint)
+                (Sreturn (Some (Ecast (Econst_int (Int.repr 0) tint)
+                                 (tptr tvoid))))
+                Sskip))
+            (Sset _i
+              (Ebinop Oadd (Etempvar _i tulong)
+                (Econst_int (Int.repr 1) tint) tulong)))))
+      Sskip)))
+|}.
+
+Definition f_qp_tolower := {|
+  fn_return := tint;
+  fn_callconv := cc_default;
+  fn_params := ((_c, tint) :: nil);
+  fn_vars := nil;
+  fn_temps := ((_t'2, tint) :: (_t'1, tint) :: nil);
+  fn_body :=
+(Ssequence
+  (Ssequence
+    (Sifthenelse (Ebinop Oge (Etempvar _c tint)
+                   (Econst_int (Int.repr 65) tint) tint)
+      (Sset _t'1
+        (Ecast
+          (Ebinop Ole (Etempvar _c tint) (Econst_int (Int.repr 90) tint)
+            tint) tbool))
+      (Sset _t'1 (Econst_int (Int.repr 0) tint)))
+    (Sifthenelse (Etempvar _t'1 tint)
+      (Sset _t'2
+        (Ecast
+          (Ebinop Oxor (Etempvar _c tint) (Econst_int (Int.repr 32) tint)
+            tint) tint))
+      (Sset _t'2 (Ecast (Etempvar _c tint) tint))))
+  (Sreturn (Some (Etempvar _t'2 tint))))
+|}.
+
+Definition f_qp_strncasecmp := {|
+  fn_return := tint;
+  fn_callconv := cc_default;
+  fn_params := ((_s1, (tptr tschar)) :: (_s2, (tptr tschar)) ::
+                (_n, tulong) :: nil);
+  fn_vars := nil;
+  fn_temps := ((_t, tint) :: (_i, tulong) :: (_t'2, tint) :: (_t'1, tint) ::
+               (_t'5, tschar) :: (_t'4, tschar) :: (_t'3, tschar) :: nil);
+  fn_body :=
+(Ssequence
+  (Ssequence
+    (Sset _i (Ecast (Econst_int (Int.repr 0) tint) tulong))
+    (Sloop
+      (Ssequence
+        (Sifthenelse (Ebinop Olt (Etempvar _i tulong) (Etempvar _n tulong)
+                       tint)
+          Sskip
+          Sbreak)
+        (Ssequence
+          (Ssequence
+            (Ssequence
+              (Ssequence
+                (Sset _t'5
+                  (Ederef
+                    (Ebinop Oadd (Etempvar _s1 (tptr tschar))
+                      (Etempvar _i tulong) (tptr tschar)) tschar))
+                (Scall (Some _t'1)
+                  (Evar _qp_tolower (Tfunction (tint :: nil) tint cc_default))
+                  ((Etempvar _t'5 tschar) :: nil)))
+              (Ssequence
+                (Sset _t'4
+                  (Ederef
+                    (Ebinop Oadd (Etempvar _s2 (tptr tschar))
+                      (Etempvar _i tulong) (tptr tschar)) tschar))
+                (Scall (Some _t'2)
+                  (Evar _qp_tolower (Tfunction (tint :: nil) tint cc_default))
+                  ((Etempvar _t'4 tschar) :: nil))))
+            (Sset _t
+              (Ebinop Osub (Etempvar _t'1 tint) (Etempvar _t'2 tint) tint)))
+          (Ssequence
+            (Sifthenelse (Ebinop One (Etempvar _t tint)
+                           (Econst_int (Int.repr 0) tint) tint)
+              (Sreturn (Some (Etempvar _t tint)))
+              Sskip)
+            (Ssequence
+              (Sset _t'3
+                (Ederef
+                  (Ebinop Oadd (Etempvar _s1 (tptr tschar))
+                    (Etempvar _i tulong) (tptr tschar)) tschar))
+              (Sifthenelse (Ebinop Oeq (Etempvar _t'3 tschar)
+                             (Econst_int (Int.repr 0) tint) tint)
+                (Sreturn (Some (Econst_int (Int.repr 0) tint)))
+                Sskip)))))
+      (Sset _i
+        (Ebinop Oadd (Etempvar _i tulong) (Econst_int (Int.repr 1) tint)
+          tulong))))
+  (Sreturn (Some (Econst_int (Int.repr 0) tint))))
 |}.
 
 Definition v_base := {|
@@ -1049,8 +1212,9 @@ Definition f_ossl_a2ulabel := {|
               (Ssequence
                 (Ssequence
                   (Scall (Some _t'2)
-                    (Evar _strchr (Tfunction ((tptr tschar) :: tint :: nil)
-                                    (tptr tschar) cc_default))
+                    (Evar _qp_strchr (Tfunction
+                                       ((tptr tschar) :: tint :: nil)
+                                       (tptr tschar) cc_default))
                     ((Etempvar _inptr (tptr tschar)) ::
                      (Econst_int (Int.repr 46) tint) :: nil))
                   (Sset _tmpptr (Etempvar _t'2 (tptr tschar))))
@@ -1067,19 +1231,18 @@ Definition f_ossl_a2ulabel := {|
                           tulong))
                       (Ssequence
                         (Scall (Some _t'4)
-                          (Evar _strlen (Tfunction ((tptr tschar) :: nil)
-                                          tulong cc_default))
+                          (Evar _qp_strlen (Tfunction ((tptr tschar) :: nil)
+                                             tulong cc_default))
                           ((Etempvar _inptr (tptr tschar)) :: nil))
                         (Sset _t'3 (Ecast (Etempvar _t'4 tulong) tulong))))
                     (Sset _delta (Etempvar _t'3 tulong)))
                   (Ssequence
                     (Ssequence
                       (Scall (Some _t'9)
-                        (Evar _OPENSSL_strncasecmp (Tfunction
-                                                     ((tptr tschar) ::
-                                                      (tptr tschar) ::
-                                                      tulong :: nil) tint
-                                                     cc_default))
+                        (Evar _qp_strncasecmp (Tfunction
+                                                ((tptr tschar) ::
+                                                 (tptr tschar) :: tulong ::
+                                                 nil) tint cc_default))
                         ((Etempvar _inptr (tptr tschar)) ::
                          (Evar ___stringlit_punycode_1 (tarray tschar 5)) ::
                          (Ebinop Osub (Esizeof (tarray tschar 5) tulong)
@@ -1542,20 +1705,10 @@ Definition global_definitions : list (ident * globdef fundef type) :=
                      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
      (tint :: nil) tvoid
      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|})) ::
- (_strchr,
-   Gfun(External (EF_external "strchr"
-                   (mksignature (AST.Xptr :: AST.Xint :: nil) AST.Xptr
-                     cc_default)) ((tptr tschar) :: tint :: nil)
-     (tptr tschar) cc_default)) ::
- (_strlen,
-   Gfun(External (EF_external "strlen"
-                   (mksignature (AST.Xptr :: nil) AST.Xlong cc_default))
-     ((tptr tschar) :: nil) tulong cc_default)) ::
- (_OPENSSL_strncasecmp,
-   Gfun(External (EF_external "OPENSSL_strncasecmp"
-                   (mksignature (AST.Xptr :: AST.Xptr :: AST.Xlong :: nil)
-                     AST.Xint cc_default))
-     ((tptr tschar) :: (tptr tschar) :: tulong :: nil) tint cc_default)) ::
+ (_qp_strlen, Gfun(Internal f_qp_strlen)) ::
+ (_qp_strchr, Gfun(Internal f_qp_strchr)) ::
+ (_qp_tolower, Gfun(Internal f_qp_tolower)) ::
+ (_qp_strncasecmp, Gfun(Internal f_qp_strncasecmp)) ::
  (_WPACKET_init_static_len,
    Gfun(External (EF_external "WPACKET_init_static_len"
                    (mksignature
@@ -1593,25 +1746,24 @@ Definition global_definitions : list (ident * globdef fundef type) :=
 Definition public_idents : list ident :=
 (_ossl_a2ulabel :: _ossl_punycode_decode :: _WPACKET_cleanup ::
  _WPACKET_memcpy :: _WPACKET_put_bytes__ :: _WPACKET_init_static_len ::
- _OPENSSL_strncasecmp :: _strlen :: _strchr :: ___builtin_debug ::
- ___builtin_write32_reversed :: ___builtin_write16_reversed ::
- ___builtin_read32_reversed :: ___builtin_read16_reversed ::
- ___builtin_fnmsub :: ___builtin_fnmadd :: ___builtin_fmsub ::
- ___builtin_fmadd :: ___builtin_fmin :: ___builtin_fmax ::
- ___builtin_expect :: ___builtin_unreachable :: ___builtin_va_end ::
- ___builtin_va_copy :: ___builtin_va_arg :: ___builtin_va_start ::
- ___builtin_membar :: ___builtin_annot_intval :: ___builtin_annot ::
- ___builtin_sel :: ___builtin_memcpy_aligned :: ___builtin_sqrt ::
- ___builtin_fsqrt :: ___builtin_fabsf :: ___builtin_fabs ::
- ___builtin_ctzll :: ___builtin_ctzl :: ___builtin_ctz :: ___builtin_clzll ::
- ___builtin_clzl :: ___builtin_clz :: ___builtin_bswap16 ::
- ___builtin_bswap32 :: ___builtin_bswap :: ___builtin_bswap64 ::
- ___builtin_ais_annot :: ___compcert_i64_umulh :: ___compcert_i64_smulh ::
- ___compcert_i64_sar :: ___compcert_i64_shr :: ___compcert_i64_shl ::
- ___compcert_i64_umod :: ___compcert_i64_smod :: ___compcert_i64_udiv ::
- ___compcert_i64_sdiv :: ___compcert_i64_utof :: ___compcert_i64_stof ::
- ___compcert_i64_utod :: ___compcert_i64_stod :: ___compcert_i64_dtou ::
- ___compcert_i64_dtos :: ___compcert_va_composite ::
+ ___builtin_debug :: ___builtin_write32_reversed ::
+ ___builtin_write16_reversed :: ___builtin_read32_reversed ::
+ ___builtin_read16_reversed :: ___builtin_fnmsub :: ___builtin_fnmadd ::
+ ___builtin_fmsub :: ___builtin_fmadd :: ___builtin_fmin ::
+ ___builtin_fmax :: ___builtin_expect :: ___builtin_unreachable ::
+ ___builtin_va_end :: ___builtin_va_copy :: ___builtin_va_arg ::
+ ___builtin_va_start :: ___builtin_membar :: ___builtin_annot_intval ::
+ ___builtin_annot :: ___builtin_sel :: ___builtin_memcpy_aligned ::
+ ___builtin_sqrt :: ___builtin_fsqrt :: ___builtin_fabsf ::
+ ___builtin_fabs :: ___builtin_ctzll :: ___builtin_ctzl :: ___builtin_ctz ::
+ ___builtin_clzll :: ___builtin_clzl :: ___builtin_clz ::
+ ___builtin_bswap16 :: ___builtin_bswap32 :: ___builtin_bswap ::
+ ___builtin_bswap64 :: ___builtin_ais_annot :: ___compcert_i64_umulh ::
+ ___compcert_i64_smulh :: ___compcert_i64_sar :: ___compcert_i64_shr ::
+ ___compcert_i64_shl :: ___compcert_i64_umod :: ___compcert_i64_smod ::
+ ___compcert_i64_udiv :: ___compcert_i64_sdiv :: ___compcert_i64_utof ::
+ ___compcert_i64_stof :: ___compcert_i64_utod :: ___compcert_i64_stod ::
+ ___compcert_i64_dtou :: ___compcert_i64_dtos :: ___compcert_va_composite ::
  ___compcert_va_float64 :: ___compcert_va_int64 :: ___compcert_va_int32 ::
  nil).
 

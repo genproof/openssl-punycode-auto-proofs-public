@@ -14,14 +14,19 @@ are identical in openssl-4.0.3 and in master of 2026-10-12.
   case, with OpenSSL's own `HAS_CASE_PREFIX`.
 - The ten functions of `crypto/packet.c` that `ossl_a2ulabel` reaches through its static WPACKET, copied verbatim
   into `patch/units/packet_ext.c`. `patch/extract.py --check TREE` compares them with an OpenSSL 3.6.5 checkout `TREE`.
-- `patch/shim/ossl_shim.c`, the rest of the program in plain C: OpenSSL's default allocator with a failure knob and
-  a live-block counter, `strlen`, `strchr`, `strncmp`, `OPENSSL_strncasecmp`, and a trapping `BUF_MEM_grow` on a
-  dead path. It is verified with the code, not trusted.
+- `patch/shim/ossl_shim.c`, the rest of the program in plain C: the allocator of `crypto/mem.c`
+  (`CRYPTO_set_mem_functions`, `CRYPTO_malloc`, `CRYPTO_zalloc`, `CRYPTO_free`, without the failure report) with a
+  failure knob and a live-block counter for the harnesses, and `BUF_MEM_grow` of `crypto/buffer/buffer.c` (malloc,
+  copy and free in place of `realloc`). The string functions `strlen`, `strchr`, `strncmp` and
+  `OPENSSL_strncasecmp` are static functions of the header shim (`patch/include/internal/common.h`), private to the
+  unit that calls them. All of this is verified with the code, not trusted.
 
 The code is compiled against a header shim, `patch/include/`, because OpenSSL's generated headers need
 `./Configure`. Every changed line of `crypto/punycode.c` keeps the original in a `quickproof:` comment.
-[patch/PATCH.md](patch/PATCH.md) describes each edit and the shim, and `patch/difftest.sh` tests them against a
-build with OpenSSL's real headers. `quickproof.conf` holds the configuration: x86_64 LP64, a release build
+The code is made in two stages from upstream (C1): Patch 1 (`patch/osslpatch.py --no-fix`, C2) makes the code
+VST-compatible and is meant to change no behaviour; Patch 2 (D1, C3) is the fix. [patch/PATCH.md](patch/PATCH.md)
+describes each edit and the shim, and `patch/LEDGER.md` and `patch/equiv/` hold the tests that compare C1 with C2
+and C2 with C3 (tests, not proofs). `quickproof.conf` holds the configuration: x86_64 LP64, a release build
 (`-DNDEBUG`).
 
 ## The programs
@@ -62,7 +67,7 @@ The claims do not cover:
 - a binary built by another compiler, other platforms, other threads, or running out of stack;
 - the rest of OpenSSL: only the code listed above is under test.
 
-## Frozen after the commit tagged `contract`
+## Frozen after the commit tagged `contract-2026-12`
 
 - `harness/**`, `env/**`, the code under test (`crypto/`, `include/`, `patch/`), `quickproof/**` (the framework),
   `quickproof.conf`;
@@ -78,7 +83,7 @@ standard axioms and the abstract predicates of VST's malloc library (`mem_mgr`, 
 
 ## Status
 
-All 19 specs are proved. The proof commit (`main`) proves `suite`, and each spec as a theorem of its own, with its
+All 19 specs are proved. The proof commit (the commit after the contract) proves `suite`, and each spec as a theorem of its own, with its
 generated name and statement, on its contract file's `whole_prog` (`src/contracts/laws.v`: the `x_` specs as
 projections of `suite_x`, the short specs as projections of `suite`). The contract files keep only their program. `qp
 verify` checks it.

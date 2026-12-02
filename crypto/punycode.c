@@ -188,12 +188,8 @@ int ossl_punycode_decode(const char *pEncoded, const size_t enc_len,
         if (written_out >= max_out)
             return 0;
 
-        { /* quickproof: memmove(pDecoded + i + 1, pDecoded + i, (written_out - i) * sizeof(*pDecoded)); */
-            unsigned int gp_j; /* quickproof: typed element copies, backwards (I2) */
-
-            for (gp_j = written_out; gp_j > i; gp_j--) /* quickproof: (I2) */
-                pDecoded[gp_j] = pDecoded[gp_j - 1]; /* quickproof: (I2) */
-        } /* quickproof: (I2) */
+        { unsigned int gp_j; /* quickproof: memmove(pDecoded + i + 1, pDecoded + i, (written_out - i) * sizeof(*pDecoded)); */
+            for (gp_j = written_out; gp_j > i; gp_j--) pDecoded[gp_j] = pDecoded[gp_j - 1]; } /* quickproof: typed element copies, backwards */
         pDecoded[i] = n;
         i++;
         written_out++;
@@ -286,7 +282,7 @@ int ossl_a2ulabel(const char *in, char *out, size_t outlen)
 
             if (ossl_punycode_decode(inptr + 4, delta - 4, buf, &bufsize) <= 0) {
                 result = -1;
-                break; /* quickproof: goto end; (I1) */
+                break; /* quickproof: goto end; */
             }
 
             for (i = 0; i < bufsize; i++) {
@@ -295,14 +291,14 @@ int ossl_a2ulabel(const char *in, char *out, size_t outlen)
 
                 if (utfsize == 0) {
                     result = -1;
-                    break; /* quickproof: goto end; (I1, with the test after this loop) */
+                    break; /* quickproof: goto end; with the test after this loop */
                 }
 
                 if (!WPACKET_memcpy(&pkt, seed, utfsize))
                     result = 0;
             }
-            if (result == -1) /* quickproof: (I1) the goto end of the loop above */
-                break; /* quickproof: (I1) */
+            if (result == -1) /* quickproof: the goto end of the loop above */
+                break; /* quickproof: the goto end of the loop above */
         }
 
         if (tmpptr == NULL)
@@ -314,9 +310,9 @@ int ossl_a2ulabel(const char *in, char *out, size_t outlen)
         inptr = tmpptr + 1;
     }
 
-    if (result != -1 && !WPACKET_put_bytes_u8(&pkt, '\0')) /* quickproof: if (!WPACKET_put_bytes_u8(&pkt, '\0')) (I1) */
+    if (result != -1 && !WPACKET_put_bytes_u8(&pkt, '\0')) /* quickproof: if (!WPACKET_put_bytes_u8(&pkt, '\0')) */
         result = 0;
-    /* quickproof: end: (I1, the label is gone) */
+    /* quickproof: end: */
     WPACKET_cleanup(&pkt);
     return result;
 }

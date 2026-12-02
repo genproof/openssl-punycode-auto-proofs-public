@@ -21,8 +21,9 @@ End Info.
 
 Definition _BUF_MEM_grow : ident := $"BUF_MEM_grow".
 Definition _CRYPTO_free : ident := $"CRYPTO_free".
+Definition _CRYPTO_malloc : ident := $"CRYPTO_malloc".
+Definition _CRYPTO_set_mem_functions : ident := $"CRYPTO_set_mem_functions".
 Definition _CRYPTO_zalloc : ident := $"CRYPTO_zalloc".
-Definition _OPENSSL_strncasecmp : ident := $"OPENSSL_strncasecmp".
 Definition ___builtin_ais_annot : ident := $"__builtin_ais_annot".
 Definition ___builtin_annot : ident := $"__builtin_annot".
 Definition ___builtin_annot_intval : ident := $"__builtin_annot_intval".
@@ -79,44 +80,67 @@ Definition ___compcert_va_composite : ident := $"__compcert_va_composite".
 Definition ___compcert_va_float64 : ident := $"__compcert_va_float64".
 Definition ___compcert_va_int32 : ident := $"__compcert_va_int32".
 Definition ___compcert_va_int64 : ident := $"__compcert_va_int64".
+Definition ___stringlit_shim_1 : ident := $"__stringlit_shim_1".
+Definition _allow_customize : ident := $"allow_customize".
 Definition _buf_mem_st : ident := $"buf_mem_st".
-Definition _c : ident := $"c".
-Definition _c1 : ident := $"c1".
-Definition _c2 : ident := $"c2".
-Definition _ch : ident := $"ch".
+Definition _buf_realloc : ident := $"buf_realloc".
 Definition _data : ident := $"data".
 Definition _file : ident := $"file".
 Definition _flags : ident := $"flags".
-Definition _i : ident := $"i".
+Definition _free_fn : ident := $"free_fn".
+Definition _free_impl : ident := $"free_impl".
 Definition _len : ident := $"len".
 Definition _length : ident := $"length".
 Definition _line : ident := $"line".
 Definition _main : ident := $"main".
+Definition _malloc_fn : ident := $"malloc_fn".
+Definition _malloc_impl : ident := $"malloc_impl".
 Definition _max : ident := $"max".
+Definition _memcpy : ident := $"memcpy".
 Definition _memset : ident := $"memset".
 Definition _n : ident := $"n".
 Definition _num : ident := $"num".
 Definition _ossl_shim_fail_next : ident := $"ossl_shim_fail_next".
 Definition _ossl_shim_live : ident := $"ossl_shim_live".
 Definition _ossl_shim_zalloc_failed : ident := $"ossl_shim_zalloc_failed".
-Definition _p : ident := $"p".
+Definition _ptr : ident := $"ptr".
 Definition _quickproof_free : ident := $"quickproof_free".
 Definition _quickproof_malloc : ident := $"quickproof_malloc".
+Definition _realloc_fn : ident := $"realloc_fn".
+Definition _realloc_impl : ident := $"realloc_impl".
 Definition _ret : ident := $"ret".
-Definition _s : ident := $"s".
-Definition _s1 : ident := $"s1".
-Definition _s2 : ident := $"s2".
-Definition _shim_tolower : ident := $"shim_tolower".
+Definition _sec_alloc_realloc : ident := $"sec_alloc_realloc".
 Definition _str : ident := $"str".
-Definition _strchr : ident := $"strchr".
-Definition _strlen : ident := $"strlen".
-Definition _strncmp : ident := $"strncmp".
-Definition _t : ident := $"t".
 Definition _t'1 : ident := 128%positive.
+Definition _t'10 : ident := 137%positive.
+Definition _t'11 : ident := 138%positive.
+Definition _t'12 : ident := 139%positive.
 Definition _t'2 : ident := 129%positive.
 Definition _t'3 : ident := 130%positive.
 Definition _t'4 : ident := 131%positive.
 Definition _t'5 : ident := 132%positive.
+Definition _t'6 : ident := 133%positive.
+Definition _t'7 : ident := 134%positive.
+Definition _t'8 : ident := 135%positive.
+Definition _t'9 : ident := 136%positive.
+
+Definition v___stringlit_shim_1 := {|
+  gvar_info := (tarray tschar 23);
+  gvar_init := (Init_int8 (Int.repr 99) :: Init_int8 (Int.repr 114) ::
+                Init_int8 (Int.repr 121) :: Init_int8 (Int.repr 112) ::
+                Init_int8 (Int.repr 116) :: Init_int8 (Int.repr 111) ::
+                Init_int8 (Int.repr 47) :: Init_int8 (Int.repr 98) ::
+                Init_int8 (Int.repr 117) :: Init_int8 (Int.repr 102) ::
+                Init_int8 (Int.repr 102) :: Init_int8 (Int.repr 101) ::
+                Init_int8 (Int.repr 114) :: Init_int8 (Int.repr 47) ::
+                Init_int8 (Int.repr 98) :: Init_int8 (Int.repr 117) ::
+                Init_int8 (Int.repr 102) :: Init_int8 (Int.repr 102) ::
+                Init_int8 (Int.repr 101) :: Init_int8 (Int.repr 114) ::
+                Init_int8 (Int.repr 46) :: Init_int8 (Int.repr 99) ::
+                Init_int8 (Int.repr 0) :: nil);
+  gvar_readonly := true;
+  gvar_volatile := false
+|}.
 
 Definition v_ossl_shim_fail_next := {|
   gvar_info := tint;
@@ -139,6 +163,182 @@ Definition v_ossl_shim_live := {|
   gvar_volatile := false
 |}.
 
+Definition v_allow_customize := {|
+  gvar_info := tint;
+  gvar_init := (Init_int32 (Int.repr 1) :: nil);
+  gvar_readonly := false;
+  gvar_volatile := false
+|}.
+
+Definition v_malloc_impl := {|
+  gvar_info := (tptr (Tfunction (tulong :: (tptr tschar) :: tint :: nil)
+                       (tptr tvoid) cc_default));
+  gvar_init := (Init_addrof _CRYPTO_malloc (Ptrofs.repr 0) :: nil);
+  gvar_readonly := false;
+  gvar_volatile := false
+|}.
+
+Definition v_realloc_impl := {|
+  gvar_info := (tptr (Tfunction
+                       ((tptr tvoid) :: tulong :: (tptr tschar) :: tint ::
+                        nil) (tptr tvoid) cc_default));
+  gvar_init := (Init_int64 (Int64.repr 0) :: nil);
+  gvar_readonly := false;
+  gvar_volatile := false
+|}.
+
+Definition v_free_impl := {|
+  gvar_info := (tptr (Tfunction
+                       ((tptr tvoid) :: (tptr tschar) :: tint :: nil) tvoid
+                       cc_default));
+  gvar_init := (Init_addrof _CRYPTO_free (Ptrofs.repr 0) :: nil);
+  gvar_readonly := false;
+  gvar_volatile := false
+|}.
+
+Definition f_CRYPTO_set_mem_functions := {|
+  fn_return := tint;
+  fn_callconv := cc_default;
+  fn_params := ((_malloc_fn,
+                 (tptr (Tfunction (tulong :: (tptr tschar) :: tint :: nil)
+                         (tptr tvoid) cc_default))) ::
+                (_realloc_fn,
+                 (tptr (Tfunction
+                         ((tptr tvoid) :: tulong :: (tptr tschar) :: tint ::
+                          nil) (tptr tvoid) cc_default))) ::
+                (_free_fn,
+                 (tptr (Tfunction
+                         ((tptr tvoid) :: (tptr tschar) :: tint :: nil) tvoid
+                         cc_default))) :: nil);
+  fn_vars := nil;
+  fn_temps := ((_t'1, tint) :: nil);
+  fn_body :=
+(Ssequence
+  (Ssequence
+    (Sset _t'1 (Evar _allow_customize tint))
+    (Sifthenelse (Eunop Onotbool (Etempvar _t'1 tint) tint)
+      (Sreturn (Some (Econst_int (Int.repr 0) tint)))
+      Sskip))
+  (Ssequence
+    (Sifthenelse (Ebinop One
+                   (Etempvar _malloc_fn (tptr (Tfunction
+                                                (tulong :: (tptr tschar) ::
+                                                 tint :: nil) (tptr tvoid)
+                                                cc_default)))
+                   (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)) tint)
+      (Sassign
+        (Evar _malloc_impl (tptr (Tfunction
+                                   (tulong :: (tptr tschar) :: tint :: nil)
+                                   (tptr tvoid) cc_default)))
+        (Etempvar _malloc_fn (tptr (Tfunction
+                                     (tulong :: (tptr tschar) :: tint :: nil)
+                                     (tptr tvoid) cc_default))))
+      Sskip)
+    (Ssequence
+      (Sifthenelse (Ebinop One
+                     (Etempvar _realloc_fn (tptr (Tfunction
+                                                   ((tptr tvoid) :: tulong ::
+                                                    (tptr tschar) :: tint ::
+                                                    nil) (tptr tvoid)
+                                                   cc_default)))
+                     (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
+                     tint)
+        (Sassign
+          (Evar _realloc_impl (tptr (Tfunction
+                                      ((tptr tvoid) :: tulong ::
+                                       (tptr tschar) :: tint :: nil)
+                                      (tptr tvoid) cc_default)))
+          (Etempvar _realloc_fn (tptr (Tfunction
+                                        ((tptr tvoid) :: tulong ::
+                                         (tptr tschar) :: tint :: nil)
+                                        (tptr tvoid) cc_default))))
+        Sskip)
+      (Ssequence
+        (Sifthenelse (Ebinop One
+                       (Etempvar _free_fn (tptr (Tfunction
+                                                  ((tptr tvoid) ::
+                                                   (tptr tschar) :: tint ::
+                                                   nil) tvoid cc_default)))
+                       (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
+                       tint)
+          (Sassign
+            (Evar _free_impl (tptr (Tfunction
+                                     ((tptr tvoid) :: (tptr tschar) ::
+                                      tint :: nil) tvoid cc_default)))
+            (Etempvar _free_fn (tptr (Tfunction
+                                       ((tptr tvoid) :: (tptr tschar) ::
+                                        tint :: nil) tvoid cc_default))))
+          Sskip)
+        (Sreturn (Some (Econst_int (Int.repr 1) tint)))))))
+|}.
+
+Definition f_CRYPTO_malloc := {|
+  fn_return := (tptr tvoid);
+  fn_callconv := cc_default;
+  fn_params := ((_num, tulong) :: (_file, (tptr tschar)) :: (_line, tint) ::
+                nil);
+  fn_vars := nil;
+  fn_temps := ((_ptr, (tptr tvoid)) :: (_t'2, (tptr tvoid)) ::
+               (_t'1, (tptr tvoid)) ::
+               (_t'5,
+                (tptr (Tfunction (tulong :: (tptr tschar) :: tint :: nil)
+                        (tptr tvoid) cc_default))) ::
+               (_t'4,
+                (tptr (Tfunction (tulong :: (tptr tschar) :: tint :: nil)
+                        (tptr tvoid) cc_default))) :: (_t'3, tint) :: nil);
+  fn_body :=
+(Ssequence
+  (Ssequence
+    (Sset _t'4
+      (Evar _malloc_impl (tptr (Tfunction
+                                 (tulong :: (tptr tschar) :: tint :: nil)
+                                 (tptr tvoid) cc_default))))
+    (Sifthenelse (Ebinop One
+                   (Etempvar _t'4 (tptr (Tfunction
+                                          (tulong :: (tptr tschar) :: tint ::
+                                           nil) (tptr tvoid) cc_default)))
+                   (Evar _CRYPTO_malloc (Tfunction
+                                          (tulong :: (tptr tschar) :: tint ::
+                                           nil) (tptr tvoid) cc_default))
+                   tint)
+      (Ssequence
+        (Ssequence
+          (Ssequence
+            (Sset _t'5
+              (Evar _malloc_impl (tptr (Tfunction
+                                         (tulong :: (tptr tschar) :: tint ::
+                                          nil) (tptr tvoid) cc_default))))
+            (Scall (Some _t'1)
+              (Etempvar _t'5 (tptr (Tfunction
+                                     (tulong :: (tptr tschar) :: tint :: nil)
+                                     (tptr tvoid) cc_default)))
+              ((Etempvar _num tulong) :: (Etempvar _file (tptr tschar)) ::
+               (Etempvar _line tint) :: nil)))
+          (Sset _ptr (Etempvar _t'1 (tptr tvoid))))
+        (Sreturn (Some (Etempvar _ptr (tptr tvoid)))))
+      Sskip))
+  (Ssequence
+    (Sifthenelse (Ebinop Oeq (Etempvar _num tulong)
+                   (Econst_int (Int.repr 0) tint) tint)
+      (Sreturn (Some (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))))
+      Sskip)
+    (Ssequence
+      (Ssequence
+        (Sset _t'3 (Evar _allow_customize tint))
+        (Sifthenelse (Etempvar _t'3 tint)
+          (Sassign (Evar _allow_customize tint)
+            (Econst_int (Int.repr 0) tint))
+          Sskip))
+      (Ssequence
+        (Ssequence
+          (Scall (Some _t'2)
+            (Evar _quickproof_malloc (Tfunction (tulong :: nil) (tptr tvoid)
+                                       cc_default))
+            ((Etempvar _num tulong) :: nil))
+          (Sset _ptr (Etempvar _t'2 (tptr tvoid))))
+        (Sreturn (Some (Etempvar _ptr (tptr tvoid))))))))
+|}.
+
 Definition f_CRYPTO_zalloc := {|
   fn_return := (tptr tvoid);
   fn_callconv := cc_default;
@@ -149,37 +349,25 @@ Definition f_CRYPTO_zalloc := {|
                (_t'3, tint) :: (_t'2, tlong) :: nil);
   fn_body :=
 (Ssequence
-  (Sifthenelse (Ebinop Oeq (Etempvar _num tulong)
-                 (Econst_int (Int.repr 0) tint) tint)
-    (Ssequence
-      (Sassign (Evar _ossl_shim_zalloc_failed tint)
-        (Econst_int (Int.repr 1) tint))
-      (Sreturn (Some (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)))))
-    Sskip)
   (Ssequence
-    (Ssequence
-      (Sset _t'3 (Evar _ossl_shim_fail_next tint))
-      (Sifthenelse (Ebinop One (Etempvar _t'3 tint)
-                     (Econst_int (Int.repr 0) tint) tint)
-        (Ssequence
-          (Sassign (Evar _ossl_shim_fail_next tint)
-            (Econst_int (Int.repr 0) tint))
-          (Sset _ret (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))))
-        (Ssequence
-          (Scall (Some _t'1)
-            (Evar _quickproof_malloc (Tfunction (tulong :: nil) (tptr tvoid)
-                                       cc_default))
-            ((Etempvar _num tulong) :: nil))
-          (Sset _ret (Etempvar _t'1 (tptr tvoid))))))
-    (Ssequence
-      (Sifthenelse (Ebinop Oeq (Etempvar _ret (tptr tvoid))
-                     (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
-                     tint)
-        (Ssequence
-          (Sassign (Evar _ossl_shim_zalloc_failed tint)
-            (Econst_int (Int.repr 1) tint))
-          (Sreturn (Some (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)))))
-        Sskip)
+    (Sset _t'3 (Evar _ossl_shim_fail_next tint))
+    (Sifthenelse (Ebinop One (Etempvar _t'3 tint)
+                   (Econst_int (Int.repr 0) tint) tint)
+      (Ssequence
+        (Sassign (Evar _ossl_shim_fail_next tint)
+          (Econst_int (Int.repr 0) tint))
+        (Sset _ret (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))))
+      (Ssequence
+        (Scall (Some _t'1)
+          (Evar _CRYPTO_malloc (Tfunction
+                                 (tulong :: (tptr tschar) :: tint :: nil)
+                                 (tptr tvoid) cc_default))
+          ((Etempvar _num tulong) :: (Etempvar _file (tptr tschar)) ::
+           (Etempvar _line tint) :: nil))
+        (Sset _ret (Etempvar _t'1 (tptr tvoid))))))
+  (Ssequence
+    (Sifthenelse (Ebinop One (Etempvar _ret (tptr tvoid))
+                   (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)) tint)
       (Ssequence
         (Scall None
           (Evar _memset (Tfunction ((tptr tvoid) :: tint :: tulong :: nil)
@@ -187,12 +375,13 @@ Definition f_CRYPTO_zalloc := {|
           ((Etempvar _ret (tptr tvoid)) :: (Econst_int (Int.repr 0) tint) ::
            (Etempvar _num tulong) :: nil))
         (Ssequence
-          (Ssequence
-            (Sset _t'2 (Evar _ossl_shim_live tlong))
-            (Sassign (Evar _ossl_shim_live tlong)
-              (Ebinop Oadd (Etempvar _t'2 tlong)
-                (Econst_int (Int.repr 1) tint) tlong)))
-          (Sreturn (Some (Etempvar _ret (tptr tvoid)))))))))
+          (Sset _t'2 (Evar _ossl_shim_live tlong))
+          (Sassign (Evar _ossl_shim_live tlong)
+            (Ebinop Oadd (Etempvar _t'2 tlong) (Econst_int (Int.repr 1) tint)
+              tlong))))
+      (Sassign (Evar _ossl_shim_zalloc_failed tint)
+        (Econst_int (Int.repr 1) tint)))
+    (Sreturn (Some (Etempvar _ret (tptr tvoid))))))
 |}.
 
 Definition f_CRYPTO_free := {|
@@ -201,234 +390,270 @@ Definition f_CRYPTO_free := {|
   fn_params := ((_str, (tptr tvoid)) :: (_file, (tptr tschar)) ::
                 (_line, tint) :: nil);
   fn_vars := nil;
-  fn_temps := ((_t'1, tlong) :: nil);
+  fn_temps := ((_t'3, tlong) ::
+               (_t'2,
+                (tptr (Tfunction
+                        ((tptr tvoid) :: (tptr tschar) :: tint :: nil) tvoid
+                        cc_default))) ::
+               (_t'1,
+                (tptr (Tfunction
+                        ((tptr tvoid) :: (tptr tschar) :: tint :: nil) tvoid
+                        cc_default))) :: nil);
   fn_body :=
-(Sifthenelse (Ebinop One (Etempvar _str (tptr tvoid))
-               (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)) tint)
+(Ssequence
+  (Sifthenelse (Ebinop One (Etempvar _str (tptr tvoid))
+                 (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)) tint)
+    (Ssequence
+      (Sset _t'3 (Evar _ossl_shim_live tlong))
+      (Sassign (Evar _ossl_shim_live tlong)
+        (Ebinop Osub (Etempvar _t'3 tlong) (Econst_int (Int.repr 1) tint)
+          tlong)))
+    Sskip)
   (Ssequence
     (Ssequence
-      (Sset _t'1 (Evar _ossl_shim_live tlong))
-      (Sassign (Evar _ossl_shim_live tlong)
-        (Ebinop Osub (Etempvar _t'1 tlong) (Econst_int (Int.repr 1) tint)
-          tlong)))
-    (Scall None
-      (Evar _quickproof_free (Tfunction ((tptr tvoid) :: nil) tvoid
-                               cc_default))
-      ((Etempvar _str (tptr tvoid)) :: nil)))
-  Sskip)
-|}.
-
-Definition f_strlen := {|
-  fn_return := tulong;
-  fn_callconv := cc_default;
-  fn_params := ((_s, (tptr tschar)) :: nil);
-  fn_vars := nil;
-  fn_temps := ((_n, tulong) :: (_t'1, tschar) :: nil);
-  fn_body :=
-(Ssequence
-  (Sset _n (Ecast (Econst_int (Int.repr 0) tint) tulong))
-  (Ssequence
-    (Sloop
-      (Ssequence
-        (Ssequence
-          (Sset _t'1
-            (Ederef
-              (Ebinop Oadd (Etempvar _s (tptr tschar)) (Etempvar _n tulong)
-                (tptr tschar)) tschar))
-          (Sifthenelse (Ebinop One (Etempvar _t'1 tschar)
-                         (Econst_int (Int.repr 0) tint) tint)
-            Sskip
-            Sbreak))
-        (Sset _n
-          (Ebinop Oadd (Etempvar _n tulong) (Econst_int (Int.repr 1) tint)
-            tulong)))
-      Sskip)
-    (Sreturn (Some (Etempvar _n tulong)))))
-|}.
-
-Definition f_strchr := {|
-  fn_return := (tptr tschar);
-  fn_callconv := cc_default;
-  fn_params := ((_s, (tptr tschar)) :: (_c, tint) :: nil);
-  fn_vars := nil;
-  fn_temps := ((_i, tulong) :: (_ch, tschar) :: (_t'2, tschar) ::
-               (_t'1, tschar) :: nil);
-  fn_body :=
-(Ssequence
-  (Sset _i (Ecast (Econst_int (Int.repr 0) tint) tulong))
-  (Ssequence
-    (Sset _ch (Ecast (Ecast (Etempvar _c tint) tschar) tschar))
-    (Sloop
-      (Ssequence
-        Sskip
+      (Sset _t'1
+        (Evar _free_impl (tptr (Tfunction
+                                 ((tptr tvoid) :: (tptr tschar) :: tint ::
+                                  nil) tvoid cc_default))))
+      (Sifthenelse (Ebinop One
+                     (Etempvar _t'1 (tptr (Tfunction
+                                            ((tptr tvoid) :: (tptr tschar) ::
+                                             tint :: nil) tvoid cc_default)))
+                     (Evar _CRYPTO_free (Tfunction
+                                          ((tptr tvoid) :: (tptr tschar) ::
+                                           tint :: nil) tvoid cc_default))
+                     tint)
         (Ssequence
           (Ssequence
             (Sset _t'2
-              (Ederef
-                (Ebinop Oadd (Etempvar _s (tptr tschar)) (Etempvar _i tulong)
-                  (tptr tschar)) tschar))
-            (Sifthenelse (Ebinop Oeq (Etempvar _t'2 tschar)
-                           (Etempvar _ch tschar) tint)
-              (Sreturn (Some (Ecast
-                               (Ebinop Oadd (Etempvar _s (tptr tschar))
-                                 (Etempvar _i tulong) (tptr tschar))
-                               (tptr tschar))))
-              Sskip))
-          (Ssequence
-            (Ssequence
-              (Sset _t'1
-                (Ederef
-                  (Ebinop Oadd (Etempvar _s (tptr tschar))
-                    (Etempvar _i tulong) (tptr tschar)) tschar))
-              (Sifthenelse (Ebinop Oeq (Etempvar _t'1 tschar)
-                             (Econst_int (Int.repr 0) tint) tint)
-                (Sreturn (Some (Ecast (Econst_int (Int.repr 0) tint)
-                                 (tptr tvoid))))
-                Sskip))
-            (Sset _i
-              (Ebinop Oadd (Etempvar _i tulong)
-                (Econst_int (Int.repr 1) tint) tulong)))))
-      Sskip)))
+              (Evar _free_impl (tptr (Tfunction
+                                       ((tptr tvoid) :: (tptr tschar) ::
+                                        tint :: nil) tvoid cc_default))))
+            (Scall None
+              (Etempvar _t'2 (tptr (Tfunction
+                                     ((tptr tvoid) :: (tptr tschar) ::
+                                      tint :: nil) tvoid cc_default)))
+              ((Etempvar _str (tptr tvoid)) ::
+               (Etempvar _file (tptr tschar)) :: (Etempvar _line tint) ::
+               nil)))
+          (Sreturn None))
+        Sskip))
+    (Scall None
+      (Evar _quickproof_free (Tfunction ((tptr tvoid) :: nil) tvoid
+                               cc_default))
+      ((Etempvar _str (tptr tvoid)) :: nil))))
 |}.
 
-Definition f_strncmp := {|
-  fn_return := tint;
+Definition f_buf_realloc := {|
+  fn_return := (tptr tschar);
   fn_callconv := cc_default;
-  fn_params := ((_s1, (tptr tschar)) :: (_s2, (tptr tschar)) ::
+  fn_params := ((_str, (tptr (Tstruct _buf_mem_st noattr))) ::
                 (_n, tulong) :: nil);
   fn_vars := nil;
-  fn_temps := ((_i, tulong) :: (_c1, tuchar) :: (_c2, tuchar) ::
-               (_t'1, tint) :: (_t'3, tschar) :: (_t'2, tschar) :: nil);
+  fn_temps := ((_ret, (tptr tschar)) :: (_t'3, (tptr tvoid)) ::
+               (_t'2, (tptr tvoid)) :: (_t'1, (tptr tvoid)) ::
+               (_t'10, (tptr tschar)) ::
+               (_t'9,
+                (tptr (Tfunction
+                        ((tptr tvoid) :: tulong :: (tptr tschar) :: tint ::
+                         nil) (tptr tvoid) cc_default))) ::
+               (_t'8,
+                (tptr (Tfunction
+                        ((tptr tvoid) :: tulong :: (tptr tschar) :: tint ::
+                         nil) (tptr tvoid) cc_default))) ::
+               (_t'7, (tptr tschar)) :: (_t'6, tulong) ::
+               (_t'5, (tptr tschar)) :: (_t'4, (tptr tschar)) :: nil);
   fn_body :=
 (Ssequence
   (Ssequence
-    (Sset _i (Ecast (Econst_int (Int.repr 0) tint) tulong))
-    (Sloop
+    (Sset _t'8
+      (Evar _realloc_impl (tptr (Tfunction
+                                  ((tptr tvoid) :: tulong :: (tptr tschar) ::
+                                   tint :: nil) (tptr tvoid) cc_default))))
+    (Sifthenelse (Ebinop One
+                   (Etempvar _t'8 (tptr (Tfunction
+                                          ((tptr tvoid) :: tulong ::
+                                           (tptr tschar) :: tint :: nil)
+                                          (tptr tvoid) cc_default)))
+                   (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)) tint)
       (Ssequence
-        (Sifthenelse (Ebinop One (Etempvar _i tulong) (Etempvar _n tulong)
-                       tint)
-          Sskip
-          Sbreak)
         (Ssequence
+          (Sset _t'9
+            (Evar _realloc_impl (tptr (Tfunction
+                                        ((tptr tvoid) :: tulong ::
+                                         (tptr tschar) :: tint :: nil)
+                                        (tptr tvoid) cc_default))))
           (Ssequence
-            (Sset _t'3
-              (Ederef
-                (Ebinop Oadd (Etempvar _s1 (tptr tschar))
-                  (Etempvar _i tulong) (tptr tschar)) tschar))
-            (Sset _c1 (Ecast (Ecast (Etempvar _t'3 tschar) tuchar) tuchar)))
-          (Ssequence
-            (Ssequence
-              (Sset _t'2
-                (Ederef
-                  (Ebinop Oadd (Etempvar _s2 (tptr tschar))
-                    (Etempvar _i tulong) (tptr tschar)) tschar))
-              (Sset _c2 (Ecast (Ecast (Etempvar _t'2 tschar) tuchar) tuchar)))
-            (Ssequence
-              (Sifthenelse (Ebinop One (Etempvar _c1 tuchar)
-                             (Etempvar _c2 tuchar) tint)
-                (Ssequence
-                  (Sifthenelse (Ebinop Olt (Etempvar _c1 tuchar)
-                                 (Etempvar _c2 tuchar) tint)
-                    (Sset _t'1
-                      (Ecast (Eunop Oneg (Econst_int (Int.repr 1) tint) tint)
-                        tint))
-                    (Sset _t'1 (Ecast (Econst_int (Int.repr 1) tint) tint)))
-                  (Sreturn (Some (Etempvar _t'1 tint))))
-                Sskip)
-              (Sifthenelse (Ebinop Oeq (Etempvar _c1 tuchar)
-                             (Econst_int (Int.repr 0) tint) tint)
-                (Sreturn (Some (Econst_int (Int.repr 0) tint)))
-                Sskip)))))
-      (Sset _i
-        (Ebinop Oadd (Etempvar _i tulong) (Econst_int (Int.repr 1) tint)
-          tulong))))
-  (Sreturn (Some (Econst_int (Int.repr 0) tint))))
-|}.
-
-Definition f_shim_tolower := {|
-  fn_return := tint;
-  fn_callconv := cc_default;
-  fn_params := ((_c, tint) :: nil);
-  fn_vars := nil;
-  fn_temps := ((_t'2, tint) :: (_t'1, tint) :: nil);
-  fn_body :=
-(Ssequence
+            (Sset _t'10
+              (Efield
+                (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                  (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+            (Scall (Some _t'1)
+              (Etempvar _t'9 (tptr (Tfunction
+                                     ((tptr tvoid) :: tulong ::
+                                      (tptr tschar) :: tint :: nil)
+                                     (tptr tvoid) cc_default)))
+              ((Etempvar _t'10 (tptr tschar)) :: (Etempvar _n tulong) ::
+               (Evar ___stringlit_shim_1 (tarray tschar 23)) ::
+               (Econst_int (Int.repr 95) tint) :: nil))))
+        (Sreturn (Some (Etempvar _t'1 (tptr tvoid)))))
+      Sskip))
   (Ssequence
-    (Sifthenelse (Ebinop Oge (Etempvar _c tint)
-                   (Econst_int (Int.repr 65) tint) tint)
-      (Sset _t'1
-        (Ecast
-          (Ebinop Ole (Etempvar _c tint) (Econst_int (Int.repr 90) tint)
-            tint) tbool))
-      (Sset _t'1 (Econst_int (Int.repr 0) tint)))
-    (Sifthenelse (Etempvar _t'1 tint)
-      (Sset _t'2
-        (Ecast
-          (Ebinop Oxor (Etempvar _c tint) (Econst_int (Int.repr 32) tint)
-            tint) tint))
-      (Sset _t'2 (Ecast (Etempvar _c tint) tint))))
-  (Sreturn (Some (Etempvar _t'2 tint))))
-|}.
-
-Definition f_OPENSSL_strncasecmp := {|
-  fn_return := tint;
-  fn_callconv := cc_default;
-  fn_params := ((_s1, (tptr tschar)) :: (_s2, (tptr tschar)) ::
-                (_n, tulong) :: nil);
-  fn_vars := nil;
-  fn_temps := ((_t, tint) :: (_i, tulong) :: (_t'2, tint) :: (_t'1, tint) ::
-               (_t'5, tschar) :: (_t'4, tschar) :: (_t'3, tschar) :: nil);
-  fn_body :=
-(Ssequence
-  (Ssequence
-    (Sset _i (Ecast (Econst_int (Int.repr 0) tint) tulong))
-    (Sloop
+    (Ssequence
+      (Sset _t'7
+        (Efield
+          (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+            (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+      (Sifthenelse (Ebinop Oeq (Etempvar _t'7 (tptr tschar))
+                     (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
+                     tint)
+        (Ssequence
+          (Scall (Some _t'2)
+            (Evar _CRYPTO_malloc (Tfunction
+                                   (tulong :: (tptr tschar) :: tint :: nil)
+                                   (tptr tvoid) cc_default))
+            ((Etempvar _n tulong) ::
+             (Evar ___stringlit_shim_1 (tarray tschar 23)) ::
+             (Econst_int (Int.repr 95) tint) :: nil))
+          (Sreturn (Some (Etempvar _t'2 (tptr tvoid)))))
+        Sskip))
+    (Ssequence
       (Ssequence
-        (Sifthenelse (Ebinop Olt (Etempvar _i tulong) (Etempvar _n tulong)
+        (Scall (Some _t'3)
+          (Evar _quickproof_malloc (Tfunction (tulong :: nil) (tptr tvoid)
+                                     cc_default))
+          ((Etempvar _n tulong) :: nil))
+        (Sset _ret (Etempvar _t'3 (tptr tvoid))))
+      (Ssequence
+        (Sifthenelse (Ebinop One (Etempvar _ret (tptr tschar))
+                       (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
                        tint)
-          Sskip
-          Sbreak)
-        (Ssequence
           (Ssequence
             (Ssequence
+              (Sset _t'5
+                (Efield
+                  (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                    (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
               (Ssequence
-                (Sset _t'5
-                  (Ederef
-                    (Ebinop Oadd (Etempvar _s1 (tptr tschar))
-                      (Etempvar _i tulong) (tptr tschar)) tschar))
-                (Scall (Some _t'1)
-                  (Evar _shim_tolower (Tfunction (tint :: nil) tint
-                                        cc_default))
-                  ((Etempvar _t'5 tschar) :: nil)))
+                (Sset _t'6
+                  (Efield
+                    (Ederef
+                      (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                      (Tstruct _buf_mem_st noattr)) _length tulong))
+                (Scall None
+                  (Evar _memcpy (Tfunction
+                                  ((tptr tvoid) :: (tptr tvoid) :: tulong ::
+                                   nil) (tptr tvoid) cc_default))
+                  ((Etempvar _ret (tptr tschar)) ::
+                   (Etempvar _t'5 (tptr tschar)) :: (Etempvar _t'6 tulong) ::
+                   nil))))
+            (Ssequence
+              (Sset _t'4
+                (Efield
+                  (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                    (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+              (Scall None
+                (Evar _quickproof_free (Tfunction ((tptr tvoid) :: nil) tvoid
+                                         cc_default))
+                ((Etempvar _t'4 (tptr tschar)) :: nil))))
+          Sskip)
+        (Sreturn (Some (Etempvar _ret (tptr tschar))))))))
+|}.
+
+Definition f_sec_alloc_realloc := {|
+  fn_return := (tptr tschar);
+  fn_callconv := cc_default;
+  fn_params := ((_str, (tptr (Tstruct _buf_mem_st noattr))) ::
+                (_len, tulong) :: nil);
+  fn_vars := nil;
+  fn_temps := ((_ret, (tptr tschar)) :: (_t'1, (tptr tvoid)) ::
+               (_t'7, tulong) :: (_t'6, (tptr tschar)) :: (_t'5, tulong) ::
+               (_t'4, (tptr tschar)) :: (_t'3, (tptr tschar)) ::
+               (_t'2, (tptr tschar)) :: nil);
+  fn_body :=
+(Ssequence
+  (Ssequence
+    (Scall (Some _t'1)
+      (Evar _CRYPTO_malloc (Tfunction
+                             (tulong :: (tptr tschar) :: tint :: nil)
+                             (tptr tvoid) cc_default))
+      ((Etempvar _len tulong) :: (Evar ___stringlit_shim_1 (tarray tschar 23)) ::
+       (Econst_int (Int.repr 60) tint) :: nil))
+    (Sset _ret (Etempvar _t'1 (tptr tvoid))))
+  (Ssequence
+    (Ssequence
+      (Sset _t'2
+        (Efield
+          (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+            (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+      (Sifthenelse (Ebinop One (Etempvar _t'2 (tptr tschar))
+                     (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
+                     tint)
+        (Sifthenelse (Ebinop One (Etempvar _ret (tptr tschar))
+                       (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))
+                       tint)
+          (Ssequence
+            (Ssequence
+              (Sset _t'6
+                (Efield
+                  (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                    (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+              (Ssequence
+                (Sset _t'7
+                  (Efield
+                    (Ederef
+                      (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                      (Tstruct _buf_mem_st noattr)) _length tulong))
+                (Scall None
+                  (Evar _memcpy (Tfunction
+                                  ((tptr tvoid) :: (tptr tvoid) :: tulong ::
+                                   nil) (tptr tvoid) cc_default))
+                  ((Etempvar _ret (tptr tschar)) ::
+                   (Etempvar _t'6 (tptr tschar)) :: (Etempvar _t'7 tulong) ::
+                   nil))))
+            (Ssequence
               (Ssequence
                 (Sset _t'4
-                  (Ederef
-                    (Ebinop Oadd (Etempvar _s2 (tptr tschar))
-                      (Etempvar _i tulong) (tptr tschar)) tschar))
-                (Scall (Some _t'2)
-                  (Evar _shim_tolower (Tfunction (tint :: nil) tint
-                                        cc_default))
-                  ((Etempvar _t'4 tschar) :: nil))))
-            (Sset _t
-              (Ebinop Osub (Etempvar _t'1 tint) (Etempvar _t'2 tint) tint)))
-          (Ssequence
-            (Sifthenelse (Ebinop One (Etempvar _t tint)
-                           (Econst_int (Int.repr 0) tint) tint)
-              (Sreturn (Some (Etempvar _t tint)))
-              Sskip)
-            (Ssequence
-              (Sset _t'3
-                (Ederef
-                  (Ebinop Oadd (Etempvar _s1 (tptr tschar))
-                    (Etempvar _i tulong) (tptr tschar)) tschar))
-              (Sifthenelse (Ebinop Oeq (Etempvar _t'3 tschar)
-                             (Econst_int (Int.repr 0) tint) tint)
-                (Sreturn (Some (Econst_int (Int.repr 0) tint)))
-                Sskip)))))
-      (Sset _i
-        (Ebinop Oadd (Etempvar _i tulong) (Econst_int (Int.repr 1) tint)
-          tulong))))
-  (Sreturn (Some (Econst_int (Int.repr 0) tint))))
+                  (Efield
+                    (Ederef
+                      (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                      (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+                (Ssequence
+                  (Sset _t'5
+                    (Efield
+                      (Ederef
+                        (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                        (Tstruct _buf_mem_st noattr)) _length tulong))
+                  (Scall None
+                    (Evar _memset (Tfunction
+                                    ((tptr tvoid) :: tint :: tulong :: nil)
+                                    (tptr tvoid) cc_default))
+                    ((Etempvar _t'4 (tptr tschar)) ::
+                     (Econst_int (Int.repr 0) tint) ::
+                     (Etempvar _t'5 tulong) :: nil))))
+              (Ssequence
+                (Ssequence
+                  (Sset _t'3
+                    (Efield
+                      (Ederef
+                        (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                        (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+                  (Scall None
+                    (Evar _CRYPTO_free (Tfunction
+                                         ((tptr tvoid) :: (tptr tschar) ::
+                                          tint :: nil) tvoid cc_default))
+                    ((Etempvar _t'3 (tptr tschar)) ::
+                     (Evar ___stringlit_shim_1 (tarray tschar 23)) ::
+                     (Econst_int (Int.repr 64) tint) :: nil)))
+                (Sassign
+                  (Efield
+                    (Ederef
+                      (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                      (Tstruct _buf_mem_st noattr)) _data (tptr tschar))
+                  (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid))))))
+          Sskip)
+        Sskip))
+    (Sreturn (Some (Etempvar _ret (tptr tschar))))))
 |}.
 
 Definition f_BUF_MEM_grow := {|
@@ -437,17 +662,177 @@ Definition f_BUF_MEM_grow := {|
   fn_params := ((_str, (tptr (Tstruct _buf_mem_st noattr))) ::
                 (_len, tulong) :: nil);
   fn_vars := nil;
-  fn_temps := ((_p, (tptr (tvolatile tint))) :: nil);
+  fn_temps := ((_ret, (tptr tschar)) :: (_n, tulong) ::
+               (_t'2, (tptr tschar)) :: (_t'1, (tptr tschar)) ::
+               (_t'12, tulong) :: (_t'11, tulong) :: (_t'10, tulong) ::
+               (_t'9, (tptr tschar)) :: (_t'8, (tptr tschar)) ::
+               (_t'7, tulong) :: (_t'6, tulong) :: (_t'5, tulong) ::
+               (_t'4, tulong) :: (_t'3, (tptr tschar)) :: nil);
   fn_body :=
 (Ssequence
-  (Sset _p (Ecast (Econst_int (Int.repr 0) tint) (tptr tvoid)))
   (Ssequence
-    (Sbuiltin None (EF_vstore Mint32)
-      ((tptr (tvolatile tint)) :: (tvolatile tint) :: nil)
-      ((Eaddrof
-         (Ederef (Etempvar _p (tptr (tvolatile tint))) (tvolatile tint))
-         (tptr (tvolatile tint))) :: (Econst_int (Int.repr 0) tint) :: nil))
-    (Sreturn (Some (Econst_int (Int.repr 0) tint)))))
+    (Sset _t'12
+      (Efield
+        (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+          (Tstruct _buf_mem_st noattr)) _length tulong))
+    (Sifthenelse (Ebinop Oge (Etempvar _t'12 tulong) (Etempvar _len tulong)
+                   tint)
+      (Ssequence
+        (Sassign
+          (Efield
+            (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+              (Tstruct _buf_mem_st noattr)) _length tulong)
+          (Etempvar _len tulong))
+        (Sreturn (Some (Etempvar _len tulong))))
+      Sskip))
+  (Ssequence
+    (Ssequence
+      (Sset _t'7
+        (Efield
+          (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+            (Tstruct _buf_mem_st noattr)) _max tulong))
+      (Sifthenelse (Ebinop Oge (Etempvar _t'7 tulong) (Etempvar _len tulong)
+                     tint)
+        (Ssequence
+          (Ssequence
+            (Sset _t'8
+              (Efield
+                (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                  (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+            (Sifthenelse (Ebinop One (Etempvar _t'8 (tptr tschar))
+                           (Ecast (Econst_int (Int.repr 0) tint)
+                             (tptr tvoid)) tint)
+              (Ssequence
+                (Sset _t'9
+                  (Efield
+                    (Ederef
+                      (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                      (Tstruct _buf_mem_st noattr)) _data (tptr tschar)))
+                (Ssequence
+                  (Sset _t'10
+                    (Efield
+                      (Ederef
+                        (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                        (Tstruct _buf_mem_st noattr)) _length tulong))
+                  (Ssequence
+                    (Sset _t'11
+                      (Efield
+                        (Ederef
+                          (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                          (Tstruct _buf_mem_st noattr)) _length tulong))
+                    (Scall None
+                      (Evar _memset (Tfunction
+                                      ((tptr tvoid) :: tint :: tulong :: nil)
+                                      (tptr tvoid) cc_default))
+                      ((Ebinop Oadd (Etempvar _t'9 (tptr tschar))
+                         (Etempvar _t'10 tulong) (tptr tschar)) ::
+                       (Econst_int (Int.repr 0) tint) ::
+                       (Ebinop Osub (Etempvar _len tulong)
+                         (Etempvar _t'11 tulong) tulong) :: nil)))))
+              Sskip))
+          (Ssequence
+            (Sassign
+              (Efield
+                (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                  (Tstruct _buf_mem_st noattr)) _length tulong)
+              (Etempvar _len tulong))
+            (Sreturn (Some (Etempvar _len tulong)))))
+        Sskip))
+    (Ssequence
+      (Sifthenelse (Ebinop Ogt (Etempvar _len tulong)
+                     (Econst_int (Int.repr 1610612732) tint) tint)
+        (Sreturn (Some (Econst_int (Int.repr 0) tint)))
+        Sskip)
+      (Ssequence
+        (Sset _n
+          (Ebinop Omul
+            (Ebinop Odiv
+              (Ebinop Oadd (Etempvar _len tulong)
+                (Econst_int (Int.repr 3) tint) tulong)
+              (Econst_int (Int.repr 3) tint) tulong)
+            (Econst_int (Int.repr 4) tint) tulong))
+        (Ssequence
+          (Ssequence
+            (Sset _t'6
+              (Efield
+                (Ederef (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                  (Tstruct _buf_mem_st noattr)) _flags tulong))
+            (Sifthenelse (Ebinop Oand (Etempvar _t'6 tulong)
+                           (Econst_int (Int.repr 1) tint) tulong)
+              (Ssequence
+                (Scall (Some _t'1)
+                  (Evar _sec_alloc_realloc (Tfunction
+                                             ((tptr (Tstruct _buf_mem_st noattr)) ::
+                                              tulong :: nil) (tptr tschar)
+                                             cc_default))
+                  ((Etempvar _str (tptr (Tstruct _buf_mem_st noattr))) ::
+                   (Etempvar _n tulong) :: nil))
+                (Sset _ret (Etempvar _t'1 (tptr tschar))))
+              (Ssequence
+                (Scall (Some _t'2)
+                  (Evar _buf_realloc (Tfunction
+                                       ((tptr (Tstruct _buf_mem_st noattr)) ::
+                                        tulong :: nil) (tptr tschar)
+                                       cc_default))
+                  ((Etempvar _str (tptr (Tstruct _buf_mem_st noattr))) ::
+                   (Etempvar _n tulong) :: nil))
+                (Sset _ret (Etempvar _t'2 (tptr tschar))))))
+          (Ssequence
+            (Sifthenelse (Ebinop Oeq (Etempvar _ret (tptr tschar))
+                           (Ecast (Econst_int (Int.repr 0) tint)
+                             (tptr tvoid)) tint)
+              (Sset _len (Ecast (Econst_int (Int.repr 0) tint) tulong))
+              (Ssequence
+                (Sassign
+                  (Efield
+                    (Ederef
+                      (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                      (Tstruct _buf_mem_st noattr)) _data (tptr tschar))
+                  (Etempvar _ret (tptr tschar)))
+                (Ssequence
+                  (Sassign
+                    (Efield
+                      (Ederef
+                        (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                        (Tstruct _buf_mem_st noattr)) _max tulong)
+                    (Etempvar _n tulong))
+                  (Ssequence
+                    (Ssequence
+                      (Sset _t'3
+                        (Efield
+                          (Ederef
+                            (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                            (Tstruct _buf_mem_st noattr)) _data
+                          (tptr tschar)))
+                      (Ssequence
+                        (Sset _t'4
+                          (Efield
+                            (Ederef
+                              (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                              (Tstruct _buf_mem_st noattr)) _length tulong))
+                        (Ssequence
+                          (Sset _t'5
+                            (Efield
+                              (Ederef
+                                (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                                (Tstruct _buf_mem_st noattr)) _length tulong))
+                          (Scall None
+                            (Evar _memset (Tfunction
+                                            ((tptr tvoid) :: tint ::
+                                             tulong :: nil) (tptr tvoid)
+                                            cc_default))
+                            ((Ebinop Oadd (Etempvar _t'3 (tptr tschar))
+                               (Etempvar _t'4 tulong) (tptr tschar)) ::
+                             (Econst_int (Int.repr 0) tint) ::
+                             (Ebinop Osub (Etempvar _len tulong)
+                               (Etempvar _t'5 tulong) tulong) :: nil)))))
+                    (Sassign
+                      (Efield
+                        (Ederef
+                          (Etempvar _str (tptr (Tstruct _buf_mem_st noattr)))
+                          (Tstruct _buf_mem_st noattr)) _length tulong)
+                      (Etempvar _len tulong))))))
+            (Sreturn (Some (Etempvar _len tulong)))))))))
 |}.
 
 Definition composites : list composite_definition :=
@@ -536,7 +921,7 @@ Definition global_definitions : list (ident * globdef fundef type) :=
    Gfun(External (EF_runtime "__compcert_i64_umulh"
                    (mksignature (AST.Xlong :: AST.Xlong :: nil) AST.Xlong
                      cc_default)) (tulong :: tulong :: nil) tulong
-     cc_default)) ::
+     cc_default)) :: (___stringlit_shim_1, Gvar v___stringlit_shim_1) ::
  (___builtin_ais_annot,
    Gfun(External (EF_builtin "__builtin_ais_annot"
                    (mksignature (AST.Xptr :: nil) AST.Xvoid
@@ -713,6 +1098,12 @@ Definition global_definitions : list (ident * globdef fundef type) :=
                      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|}))
      (tint :: nil) tvoid
      {|cc_vararg:=(Some 1); cc_unproto:=false; cc_structret:=false|})) ::
+ (_memcpy,
+   Gfun(External (EF_external "memcpy"
+                   (mksignature (AST.Xptr :: AST.Xptr :: AST.Xlong :: nil)
+                     AST.Xptr cc_default))
+     ((tptr tvoid) :: (tptr tvoid) :: tulong :: nil) (tptr tvoid)
+     cc_default)) ::
  (_memset,
    Gfun(External (EF_external "memset"
                    (mksignature (AST.Xptr :: AST.Xint :: AST.Xlong :: nil)
@@ -729,37 +1120,39 @@ Definition global_definitions : list (ident * globdef fundef type) :=
  (_ossl_shim_fail_next, Gvar v_ossl_shim_fail_next) ::
  (_ossl_shim_zalloc_failed, Gvar v_ossl_shim_zalloc_failed) ::
  (_ossl_shim_live, Gvar v_ossl_shim_live) ::
+ (_allow_customize, Gvar v_allow_customize) ::
+ (_malloc_impl, Gvar v_malloc_impl) ::
+ (_realloc_impl, Gvar v_realloc_impl) :: (_free_impl, Gvar v_free_impl) ::
+ (_CRYPTO_set_mem_functions, Gfun(Internal f_CRYPTO_set_mem_functions)) ::
+ (_CRYPTO_malloc, Gfun(Internal f_CRYPTO_malloc)) ::
  (_CRYPTO_zalloc, Gfun(Internal f_CRYPTO_zalloc)) ::
  (_CRYPTO_free, Gfun(Internal f_CRYPTO_free)) ::
- (_strlen, Gfun(Internal f_strlen)) :: (_strchr, Gfun(Internal f_strchr)) ::
- (_strncmp, Gfun(Internal f_strncmp)) ::
- (_shim_tolower, Gfun(Internal f_shim_tolower)) ::
- (_OPENSSL_strncasecmp, Gfun(Internal f_OPENSSL_strncasecmp)) ::
+ (_buf_realloc, Gfun(Internal f_buf_realloc)) ::
+ (_sec_alloc_realloc, Gfun(Internal f_sec_alloc_realloc)) ::
  (_BUF_MEM_grow, Gfun(Internal f_BUF_MEM_grow)) :: nil).
 
 Definition public_idents : list ident :=
-(_BUF_MEM_grow :: _OPENSSL_strncasecmp :: _strncmp :: _strchr :: _strlen ::
- _CRYPTO_free :: _CRYPTO_zalloc :: _ossl_shim_live ::
- _ossl_shim_zalloc_failed :: _ossl_shim_fail_next :: _quickproof_free ::
- _quickproof_malloc :: _memset :: ___builtin_debug ::
- ___builtin_write32_reversed :: ___builtin_write16_reversed ::
- ___builtin_read32_reversed :: ___builtin_read16_reversed ::
- ___builtin_fnmsub :: ___builtin_fnmadd :: ___builtin_fmsub ::
- ___builtin_fmadd :: ___builtin_fmin :: ___builtin_fmax ::
- ___builtin_expect :: ___builtin_unreachable :: ___builtin_va_end ::
- ___builtin_va_copy :: ___builtin_va_arg :: ___builtin_va_start ::
- ___builtin_membar :: ___builtin_annot_intval :: ___builtin_annot ::
- ___builtin_sel :: ___builtin_memcpy_aligned :: ___builtin_sqrt ::
- ___builtin_fsqrt :: ___builtin_fabsf :: ___builtin_fabs ::
- ___builtin_ctzll :: ___builtin_ctzl :: ___builtin_ctz :: ___builtin_clzll ::
- ___builtin_clzl :: ___builtin_clz :: ___builtin_bswap16 ::
- ___builtin_bswap32 :: ___builtin_bswap :: ___builtin_bswap64 ::
- ___builtin_ais_annot :: ___compcert_i64_umulh :: ___compcert_i64_smulh ::
- ___compcert_i64_sar :: ___compcert_i64_shr :: ___compcert_i64_shl ::
- ___compcert_i64_umod :: ___compcert_i64_smod :: ___compcert_i64_udiv ::
- ___compcert_i64_sdiv :: ___compcert_i64_utof :: ___compcert_i64_stof ::
- ___compcert_i64_utod :: ___compcert_i64_stod :: ___compcert_i64_dtou ::
- ___compcert_i64_dtos :: ___compcert_va_composite ::
+(_BUF_MEM_grow :: _CRYPTO_free :: _CRYPTO_zalloc :: _CRYPTO_malloc ::
+ _CRYPTO_set_mem_functions :: _ossl_shim_live :: _ossl_shim_zalloc_failed ::
+ _ossl_shim_fail_next :: _quickproof_free :: _quickproof_malloc :: _memset ::
+ _memcpy :: ___builtin_debug :: ___builtin_write32_reversed ::
+ ___builtin_write16_reversed :: ___builtin_read32_reversed ::
+ ___builtin_read16_reversed :: ___builtin_fnmsub :: ___builtin_fnmadd ::
+ ___builtin_fmsub :: ___builtin_fmadd :: ___builtin_fmin ::
+ ___builtin_fmax :: ___builtin_expect :: ___builtin_unreachable ::
+ ___builtin_va_end :: ___builtin_va_copy :: ___builtin_va_arg ::
+ ___builtin_va_start :: ___builtin_membar :: ___builtin_annot_intval ::
+ ___builtin_annot :: ___builtin_sel :: ___builtin_memcpy_aligned ::
+ ___builtin_sqrt :: ___builtin_fsqrt :: ___builtin_fabsf ::
+ ___builtin_fabs :: ___builtin_ctzll :: ___builtin_ctzl :: ___builtin_ctz ::
+ ___builtin_clzll :: ___builtin_clzl :: ___builtin_clz ::
+ ___builtin_bswap16 :: ___builtin_bswap32 :: ___builtin_bswap ::
+ ___builtin_bswap64 :: ___builtin_ais_annot :: ___compcert_i64_umulh ::
+ ___compcert_i64_smulh :: ___compcert_i64_sar :: ___compcert_i64_shr ::
+ ___compcert_i64_shl :: ___compcert_i64_umod :: ___compcert_i64_smod ::
+ ___compcert_i64_udiv :: ___compcert_i64_sdiv :: ___compcert_i64_utof ::
+ ___compcert_i64_stof :: ___compcert_i64_utod :: ___compcert_i64_stod ::
+ ___compcert_i64_dtou :: ___compcert_i64_dtos :: ___compcert_va_composite ::
  ___compcert_va_float64 :: ___compcert_va_int64 :: ___compcert_va_int32 ::
  nil).
 

@@ -144,8 +144,15 @@ Definition _t'8 : ident := 135%positive.
 Definition _t'9 : ident := 136%positive.
 
 Definition v___stringlit_packet_1 := {|
-  gvar_info := (tarray tschar 1);
-  gvar_init := (Init_int8 (Int.repr 0) :: nil);
+  gvar_info := (tarray tschar 16);
+  gvar_init := (Init_int8 (Int.repr 99) :: Init_int8 (Int.repr 114) ::
+                Init_int8 (Int.repr 121) :: Init_int8 (Int.repr 112) ::
+                Init_int8 (Int.repr 116) :: Init_int8 (Int.repr 111) ::
+                Init_int8 (Int.repr 47) :: Init_int8 (Int.repr 112) ::
+                Init_int8 (Int.repr 97) :: Init_int8 (Int.repr 99) ::
+                Init_int8 (Int.repr 107) :: Init_int8 (Int.repr 101) ::
+                Init_int8 (Int.repr 116) :: Init_int8 (Int.repr 46) ::
+                Init_int8 (Int.repr 99) :: Init_int8 (Int.repr 0) :: nil);
   gvar_readonly := true;
   gvar_volatile := false
 |}.
@@ -473,8 +480,8 @@ Definition f_wpacket_intern_init_len := {|
                                      (tulong :: (tptr tschar) :: tint :: nil)
                                      (tptr tvoid) cc_default))
               ((Esizeof (Tstruct _wpacket_sub noattr) tulong) ::
-               (Evar ___stringlit_packet_1 (tarray tschar 1)) ::
-               (Econst_int (Int.repr 0) tint) :: nil))
+               (Evar ___stringlit_packet_1 (tarray tschar 16)) ::
+               (Econst_int (Int.repr 110) tint) :: nil))
             (Sset _t'2
               (Ecast (Etempvar _t'1 (tptr tvoid))
                 (tptr (Tstruct _wpacket_sub noattr)))))
@@ -547,8 +554,8 @@ Definition f_wpacket_intern_init_len := {|
                                               (tptr tschar) :: tint :: nil)
                                              tvoid cc_default))
                         ((Etempvar _t'5 (tptr (Tstruct _wpacket_sub noattr))) ::
-                         (Evar ___stringlit_packet_1 (tarray tschar 1)) ::
-                         (Econst_int (Int.repr 0) tint) :: nil)))
+                         (Evar ___stringlit_packet_1 (tarray tschar 16)) ::
+                         (Econst_int (Int.repr 120) tint) :: nil)))
                     (Ssequence
                       (Sassign
                         (Efield
@@ -924,8 +931,8 @@ Definition f_WPACKET_cleanup := {|
                                  ((tptr tvoid) :: (tptr tschar) :: tint ::
                                   nil) tvoid cc_default))
             ((Etempvar _sub (tptr (Tstruct _wpacket_sub noattr))) ::
-             (Evar ___stringlit_packet_1 (tarray tschar 1)) ::
-             (Econst_int (Int.repr 0) tint) :: nil))))
+             (Evar ___stringlit_packet_1 (tarray tschar 16)) ::
+             (Econst_int (Int.repr 533) tint) :: nil))))
       (Sset _sub (Etempvar _parent (tptr (Tstruct _wpacket_sub noattr))))))
   (Sassign
     (Efield

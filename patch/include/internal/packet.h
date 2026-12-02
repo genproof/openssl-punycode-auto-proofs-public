@@ -8,9 +8,9 @@
  *   - `unsigned int endfirst : 1;` is a plain `unsigned int endfirst;` (VST 2.15 has no bit-fields).  The WPACKET
  *     code stores only 0 and 1 in it (`pkt->endfirst = 0;` / `= 1;`) and only tests it for zero, so every stored
  *     value fits the bit-field and every read gives the value stored; the field is read and written by name, so
- *     the layout change is not observable (patch/difftest.sh also checks it against the real header).
+ *     the change is not observable, and the structure keeps its size and offsets.
  * BUF_MEM_grow is declared for WPACKET_reserve_bytes's growable-buffer path, which a static WPACKET (the only kind
- * ossl_a2ulabel makes) never takes; patch/shim/ossl_shim.c defines it as a trap.  patch/PATCH.md.
+ * ossl_a2ulabel makes) never takes; patch/shim/ossl_shim.c defines it.
  */
 #ifndef OSSL_SHIM_INTERNAL_PACKET_H
 #define OSSL_SHIM_INTERNAL_PACKET_H

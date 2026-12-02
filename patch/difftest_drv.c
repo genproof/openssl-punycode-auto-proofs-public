@@ -13,7 +13,7 @@
  * call (result, *pout_length, an FNV-1a hash of the WHOLE output array or buffer, the shim's counters) to stdout,
  * so two builds agree exactly when their outputs are identical, and a summary to stderr.  An ossl_a2ulabel call on
  * a string with a label whose ACE prefix is not in lowercase ("XN--", "Xn--", "xN--") is tagged "A 1" and followed
- * by the same call on the string with those prefixes in lowercase ("N"): deviation D1
+ * by the same call on the string with those prefixes in lowercase ("N"): the fix D1
  * must make the patched code's "A 1" equal the unmodified code's "N", and change nothing else
  * (patch/difftest.sh checks it). */
 #include <stdio.h>
@@ -95,8 +95,8 @@ int main(int argc, char **argv)
 			size_t outlen = eg_outlen(s, n, outscratch, sizeof outscratch, cps);
 			int null_out = quickproof_rnd() % 40 == 0;
 			int fail = quickproof_rnd() % 40 == 0;
-			/* norm: s with the ACE prefix of every label in lowercase ("XN--" -> "xn--"): deviation D1 makes
-			   ossl_a2ulabel behave on s as the unmodified code does on norm (deviation D1) */
+			/* norm: s with the ACE prefix of every label in lowercase ("XN--" -> "xn--"): the fix D1 makes
+			   ossl_a2ulabel behave on s as the unmodified code does on norm (the fix D1) */
 			memcpy(norm, s, n + 1);
 			int flag = 0;
 			for (j = 0; j + 3 < n; j++) {
